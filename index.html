@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sohna Auto Care — Dark Gold (New Year 2027)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: { DEFAULT: '#090b10', surface: '#11151f', card: '#141925' },
+            gold: { DEFAULT: '#d4af37', light: '#f3df99', soft: '#ffe9a8', dark: '#997014' }
+          },
+          fontFamily: {
+            script: ['Great Vibes', 'cursive'],
+            display: ['Cinzel', 'serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            sans: ['Manrope', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #090b10;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(212, 175, 55, 0.10) 0%, transparent 42%),
+        linear-gradient(180deg, #0d111a 0%, #07090d 100%);
+      color: #f4f1ea;
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+    }
+    body.locked { overflow: hidden; height: 100vh; }
+
+    .dark-gold-card {
+      background: linear-gradient(170deg, rgba(22, 27, 39, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.42);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 1px rgba(243, 223, 153, 0.14);
+    }
+
+    .gold-foil {
+      background: linear-gradient(110deg, #a67c16 0%, #d4af37 30%, #fff0b8 52%, #c99a26 75%, #997014 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 5.2s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Dark Luxury Left-Right Door Opening */
+    #opening-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #07090d;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #opening-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .door {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 50vw;
+      background:
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.05) 0 1px, transparent 1px 22px),
+        linear-gradient(160deg, #161b27 0%, #090b10 100%);
+      transition: transform 1.05s cubic-bezier(0.77, 0, 0.175, 1);
+      box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.85);
+    }
+    .door.left { left: 0; border-right: 1.5px solid rgba(212, 175, 55, 0.55); }
+    .door.right { right: 0; border-left: 1.5px solid rgba(212, 175, 55, 0.55); }
+
+    #opening-overlay.is-opening .door.left { transform: translateX(-100%); }
+    #opening-overlay.is-opening .door.right { transform: translateX(100%); }
+    #opening-overlay.is-opening .gate-centerpiece { opacity: 0; transform: scale(1.06); }
+
+    .gate-centerpiece {
+      position: relative;
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.6s ease;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Full-Screen Photo Lightbox */
+    #lightbox {
+      transition: opacity 0.3s ease;
+    }
+    #lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="locked min-h-screen">
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Replay Gate Button -->
+  <button
+    id="replay-btn"
+    type="button"
+    class="fixed top-4 right-4 z-[90] rounded-full border border-gold/50 bg-obsidian-surface/90 px-4 py-2 font-sans text-xs font-semibold tracking-wider text-gold-light uppercase shadow-lg backdrop-blur-md transition hover:bg-obsidian-card"
+  >
+    Replay Gate
+  </button>
+
+  <!-- Opening Gate -->
+  <div id="opening-overlay" role="button" tabindex="0" aria-label="Open Sohna Auto Care Dark Gold Card">
+    <div class="door left"></div>
+    <div class="door right"></div>
+
+    <div class="gate-centerpiece mx-auto w-full max-w-2xl px-4 text-center">
+      <div class="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-gold/45 bg-obsidian-surface/90 px-5 py-1.5 shadow-md">
+        <span class="h-1.5 w-1.5 rounded-full bg-gold animate-ping"></span>
+        <span class="font-display text-[11px] font-bold tracking-[0.28em] text-gold-light uppercase">New Year 2027</span>
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-[0.15em] text-white uppercase leading-tight drop-shadow">
+        SOHNA AUTO CARE
+      </h1>
+      <p class="mt-2 font-script text-4xl sm:text-5xl gold-foil">
+        Happy New Year 2027
+      </p>
+
+      <div class="mx-auto mt-6 flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold-light/80 bg-gradient-to-br from-gold-dark via-gold to-gold-light shadow-[0_0_32px_rgba(212,175,55,0.45)]">
+        <span class="font-display text-2xl font-bold text-obsidian">S</span>
+      </div>
+
+      <p class="mt-4 font-sans text-[11px] font-semibold tracking-[0.32em] text-slate-300 uppercase">
+        Tap Anywhere to Open
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <main class="relative z-10 mx-auto w-full max-w-[600px] px-4 py-10 sm:py-14">
+    <article class="dark-gold-card relative rounded-3xl px-6 py-10 sm:px-10 sm:py-12 text-center overflow-hidden">
+      <!-- Top Gold Accent Bar -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-gold-dark via-gold-soft to-gold-dark"></div>
+
+      <p class="font-sans text-[11px] font-bold tracking-[0.34em] text-gold-light uppercase">
+        Warm Wishes
+      </p>
+      <h1 class="mt-1 font-display text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase leading-tight">
+        SOHNA AUTO CARE
+      </h1>
+
+      <div class="mx-auto my-4 flex max-w-[220px] items-center justify-center gap-3">
+        <span class="h-px flex-1 bg-gradient-to-r from-transparent to-gold"></span>
+        <span class="text-gold text-xs">✦</span>
+        <span class="h-px flex-1 bg-gradient-to-l from-transparent to-gold"></span>
+      </div>
+
+      <h2 class="font-script text-4xl sm:text-6xl gold-foil leading-tight">
+        Happy New Year 2027
+      </h2>
+
+      <p class="mx-auto mt-4 max-w-lg font-serif text-lg sm:text-xl leading-relaxed text-slate-300">
+        Wishing you and your family a blessed 2027 filled with peace, barakah, safe journeys, and endless happiness.
+      </p>
+
+      <!-- Live New Year 2027 Countdown + Realistic Fireworks Trigger -->
+      <div id="countdown-section" class="mt-7 rounded-2xl border border-gold/45 bg-gradient-to-b from-[#171c29] to-[#0d1018] p-5 shadow-lg">
+        <p id="countdown-title" class="font-sans text-[10px] font-bold tracking-[0.28em] text-gold-light uppercase">
+          ✦ Countdown to New Year 2027 ✦
+        </p>
+
+        <div id="countdown-grid" class="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
+          <div class="rounded-xl border border-gold/30 bg-black/40 py-2.5 px-1">
+            <span id="cd-days" class="block font-display text-xl sm:text-2xl font-bold text-white">00</span>
+            <span class="font-sans text-[9px] uppercase tracking-widest text-gold-light">Days</span>
+          </div>
+          <div class="rounded-xl border border-gold/30 bg-black/40 py-2.5 px-1">
+            <span id="cd-hours" class="block font-display text-xl sm:text-2xl font-bold text-white">00</span>
+            <span class="font-sans text-[9px] uppercase tracking-widest text-gold-light">Hours</span>
+          </div>
+          <div class="rounded-xl border border-gold/30 bg-black/40 py-2.5 px-1">
+            <span id="cd-mins" class="block font-display text-xl sm:text-2xl font-bold text-white">00</span>
+            <span class="font-sans text-[9px] uppercase tracking-widest text-gold-light">Mins</span>
+          </div>
+          <div class="rounded-xl border border-gold/30 bg-black/40 py-2.5 px-1">
+            <span id="cd-secs" class="block font-display text-xl sm:text-2xl font-bold text-white">00</span>
+            <span class="font-sans text-[9px] uppercase tracking-widest text-gold-light">Secs</span>
+          </div>
+        </div>
+
+        <p id="celebration-msg" class="hidden mt-3 font-script text-3xl sm:text-4xl gold-foil">
+          🎉 Happy New Year 2027! 🎉
+        </p>
+
+        <button
+          id="test-fireworks-btn"
+          type="button"
+          class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/15 px-4 py-1.5 font-sans text-[10px] font-bold tracking-wider text-gold-light uppercase transition hover:bg-gold hover:text-obsidian"
+        >
+          🎆 Test Fireworks
+        </button>
+      </div>
+
+      <!-- Services Grid -->
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+        <div class="rounded-2xl border border-gold/25 bg-white/[0.04] p-4 shadow-sm">
+          <p class="font-display text-sm font-bold tracking-wide text-gold-light">Tyre Shop</p>
+          <p class="mt-1 font-sans text-xs leading-relaxed text-slate-300">Radial tyres, alloy rims &amp; precision fitting</p>
+        </div>
+        <div class="rounded-2xl border border-gold/25 bg-white/[0.04] p-4 shadow-sm">
+          <p class="font-display text-sm font-bold tracking-wide text-gold-light">Oil Change</p>
+          <p class="mt-1 font-sans text-xs leading-relaxed text-slate-300">Genuine lubricants &amp; express filter service</p>
+        </div>
+        <div class="rounded-2xl border border-gold/25 bg-white/[0.04] p-4 shadow-sm">
+          <p class="font-display text-sm font-bold tracking-wide text-gold-light">Car Wash</p>
+          <p class="mt-1 font-sans text-xs leading-relaxed text-slate-300">Detailed Wash • Half Wash</p>
+        </div>
+        <div class="rounded-2xl border border-gold/25 bg-white/[0.04] p-4 shadow-sm">
+          <p class="font-display text-sm font-bold tracking-wide text-gold-light">Car Accessories</p>
+          <p class="mt-1 font-sans text-xs leading-relaxed text-slate-300">Air filters, floor mats &amp; detailing essentials</p>
+        </div>
+      </div>
+
+      <!-- Separate New Year Deal Box -->
+      <div class="mt-5 rounded-2xl border border-gold/60 bg-gradient-to-r from-[#241b09] via-[#2c2008] to-[#1d1607] p-5 text-left shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/15 px-3 py-1 font-sans text-[10px] font-bold tracking-[0.22em] text-gold-light uppercase">
+            ✦ New Year Deal
+          </span>
+        </div>
+        <h3 class="mt-3 font-display text-lg sm:text-xl font-bold tracking-wide text-white">
+          Oil Change = <span class="gold-foil">Cheezious Deal</span>
+        </h3>
+        <p class="mt-1 font-sans text-xs sm:text-sm leading-relaxed text-slate-300">
+          2027 New Year special: Book any Oil Change service at Sohna Auto Care and enjoy the Cheezious Deal on the house.
+        </p>
+      </div>
+
+      <!-- Photo Gallery Section (Tap any photo for Full-Screen Lightbox) -->
+      <div class="mt-8 text-left">
+        <p class="text-center font-sans text-[10px] font-bold tracking-[0.3em] text-gold-light uppercase mb-1.5">
+          ✦ Our Real Workshop Gallery ✦
+        </p>
+        <p class="text-center font-sans text-[11px] text-slate-400 mb-4">
+          Tap any photo to view full screen
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Image 1: Main Workshop & Car Wash (Wide Featured Card) -->
+          <div class="gallery-item group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/35 bg-obsidian-surface shadow-lg sm:col-span-2"
+               data-src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1200&q=85"
+               data-title="Sohna Auto Care — Express Oil & Car Wash"
+               data-sub="ADNOC Voyager • ZOOM • Lahore – Kasur Road">
+            <img
+              src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1000&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x480/141925/d4af37?text=Sohna+Auto+Care+Workshop';"
+              alt="Sohna Auto Care Workshop View"
+              class="h-56 sm:h-64 w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+            <div class="absolute top-3 right-3 rounded-full border border-gold/40 bg-obsidian/75 px-2.5 py-1 font-sans text-[10px] font-semibold text-gold-light backdrop-blur-sm">
+              Tap to zoom
+            </div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <p class="font-display text-sm sm:text-base font-bold tracking-wide text-gold-light">Sohna Auto Care — Express Oil &amp; Car Wash</p>
+              <p class="font-sans text-[11px] text-slate-300">ADNOC Voyager • ZOOM • Lahore – Kasur Road</p>
+            </div>
+          </div>
+
+          <!-- Image 2: Exterior Car Lift & Wash Bay -->
+          <div class="gallery-item group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/30 bg-obsidian-surface shadow-lg"
+               data-src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=1200&q=85"
+               data-title="Service & Wash Bay"
+               data-sub="Detailed & Half Wash">
+            <img
+              src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=800&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x400/141925/d4af37?text=Car+Wash+Lift+Bay';"
+              alt="Sohna Auto Care Car Wash & Detailing"
+              class="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <p class="font-display text-sm font-bold tracking-wide text-gold-light">Service &amp; Wash Bay</p>
+              <p class="font-sans text-[11px] text-slate-300">Detailed &amp; Half Wash</p>
+            </div>
+          </div>
+
+          <!-- Image 3: Tyre Shop & Alloy Rims -->
+          <div class="gallery-item group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/30 bg-obsidian-surface shadow-lg"
+               data-src="https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=1200&q=85"
+               data-title="Tyre & Rim Shop"
+               data-sub="Imported Radial Tyres & Alloy Rims">
+            <img
+              src="https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=800&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x400/141925/d4af37?text=Tyre+Shop+%26+Rims';"
+              alt="Sohna Auto Care Tyre Shop & Alloy Rims"
+              class="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <p class="font-display text-sm font-bold tracking-wide text-gold-light">Tyre &amp; Rim Shop</p>
+              <p class="font-sans text-[11px] text-slate-300">Imported Radial Tyres &amp; Alloy Rims</p>
+            </div>
+          </div>
+
+          <!-- Image 4: ADNOC Voyager Express Oil Change -->
+          <div class="gallery-item group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/30 bg-obsidian-surface shadow-lg"
+               data-src="https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=1200&q=85"
+               data-title="Genuine Oil Change"
+               data-sub="ADNOC Voyager Authorized Service">
+            <img
+              src="https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=800&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x400/141925/d4af37?text=ADNOC+Oil+Change';"
+              alt="Genuine Oil Change at Sohna Auto Care"
+              class="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <p class="font-display text-sm font-bold tracking-wide text-gold-light">Genuine Oil Change</p>
+              <p class="font-sans text-[11px] text-slate-300">ADNOC Voyager Authorized Service</p>
+            </div>
+          </div>
+
+          <!-- Image 5: Express Oil Change Office & Filters -->
+          <div class="gallery-item group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/30 bg-obsidian-surface shadow-lg"
+               data-src="https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1200&q=85"
+               data-title="Filters & Accessories"
+               data-sub="Genuine Parts & Customer Lounge">
+            <img
+              src="https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=800&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x400/141925/d4af37?text=Auto+Accessories+%26+Filters';"
+              alt="Filters & Auto Accessories"
+              class="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <p class="font-display text-sm font-bold tracking-wide text-gold-light">Filters &amp; Accessories</p>
+              <p class="font-sans text-[11px] text-slate-300">Genuine Parts &amp; Customer Lounge</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Year Message & Dua -->
+      <div class="mt-7 rounded-2xl border border-gold/25 bg-white/[0.03] px-5 py-6 text-center">
+        <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-gold-light uppercase">
+          New Year Prayer
+        </p>
+        <p class="mt-3 font-serif italic text-lg sm:text-xl leading-relaxed text-slate-200">
+          “May 2027 bring endless barakah to your home, safety on every road you travel, and prosperity in all your endeavors.”
+        </p>
+        <div class="mx-auto mt-4 flex max-w-[160px] items-center justify-center gap-2">
+          <span class="h-px flex-1 bg-gold/40"></span>
+          <span class="text-gold text-xs">✦</span>
+          <span class="h-px flex-1 bg-gold/40"></span>
+        </div>
+      </div>
+
+      <!-- Proprietor & Direct Contact -->
+      <div class="mt-6 rounded-2xl border border-gold/40 bg-gradient-to-br from-[#1b2231] to-[#0b0e15] p-6 text-white shadow-xl">
+        <p class="font-sans text-[10px] font-bold tracking-[0.3em] text-gold-soft uppercase">Proprietor</p>
+        <p class="mt-1 font-display text-xl sm:text-2xl font-bold tracking-wider text-white">HAJI AKBAR SOHNA</p>
+        <p class="mt-1 font-sans text-sm font-semibold tracking-widest text-gold-soft">03214535022</p>
+
+        <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a
+            href="https://wa.me/923214535022"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light px-6 py-2.5 font-sans text-xs font-bold tracking-wider text-obsidian uppercase shadow-md transition hover:brightness-105"
+          >
+            WhatsApp Contact
+          </a>
+          <a
+            href="https://maps.google.com?q=Sohna%20Auto%20Care,%20Sohna%20Auto%20Care,%20Lahore%20%E2%80%93%20Kasur%20Road,%20Kot%20Mir%20Baz%20Khan,%20Kasur&ftid=0x3919b903c638e2b7:0xf56036fd3e9c3dae&entry=gps&shh=CAE&lucs=,100826475,94231188,100821559,100849095,100838877,121816461,100798797,100848087&g_st=ic"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto rounded-full border border-gold-soft/70 bg-white/10 px-6 py-2.5 font-sans text-xs font-bold tracking-wider text-white uppercase transition hover:bg-white/20"
+          >
+            Google Maps Location
+          </a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Full-Screen Photo Lightbox Modal -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-black/95 p-4 opacity-0 pointer-events-none backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Full screen photo view"
+  >
+    <button
+      id="lightbox-close"
+      type="button"
+      class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-obsidian-surface text-xl font-bold text-gold-light shadow-lg transition hover:bg-gold hover:text-obsidian"
+      aria-label="Close photo"
+    >
+      ×
+    </button>
+
+    <img
+      id="lightbox-img"
+      src=""
+      alt="Full screen workshop photo"
+      class="max-h-[75vh] w-auto max-w-full rounded-2xl border border-gold/40 object-contain shadow-2xl"
+    />
+
+    <div class="mt-4 max-w-lg text-center">
+      <p id="lightbox-title" class="font-display text-base sm:text-lg font-bold tracking-wide text-gold-light"></p>
+      <p id="lightbox-sub" class="mt-1 font-sans text-xs text-slate-300"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const overlay = document.getElementById('opening-overlay');
+      const replayBtn = document.getElementById('replay-btn');
+      let opened = false;
+
+      function openGate() {
+        if (opened) return;
+        opened = true;
+        overlay.classList.add('is-opening');
+        document.body.classList.remove('locked');
+        setTimeout(() => overlay.classList.add('is-hidden'), 850);
+      }
+
+      function replayGate() {
+        opened = false;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        document.body.classList.add('locked');
+        overlay.classList.remove('is-hidden');
+        requestAnimationFrame(() => overlay.classList.remove('is-opening'));
+      }
+
+      overlay.addEventListener('click', openGate);
+      overlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openGate();
+        }
+      });
+      replayBtn.addEventListener('click', replayGate);
+
+      // Photo Lightbox Logic
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxTitle = document.getElementById('lightbox-title');
+      const lightboxSub = document.getElementById('lightbox-sub');
+      const lightboxClose = document.getElementById('lightbox-close');
+
+      function openLightbox(src, title, sub) {
+        lightboxImg.src = src;
+        lightboxTitle.textContent = title || '';
+        lightboxSub.textContent = sub || '';
+        lightbox.classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('is-open');
+        setTimeout(() => { lightboxImg.src = ''; }, 300);
+      }
+
+      document.querySelectorAll('.gallery-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          openLightbox(item.dataset.src, item.dataset.title, item.dataset.sub);
+        });
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      // Subtle floating gold particles on dark canvas
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+      const particles = [];
+      const rockets = [];
+      const sparks = [];
+      let celebrationActive = false;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        particles.length = 0;
+        for (let i = 0; i < 36; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.9 + 0.6,
+            vy: Math.random() * 0.4 + 0.12,
+            a: Math.random() * 0.45 + 0.18
+          });
+        }
+      }
+
+      // Realistic Fireworks Engine
+      const fireworkColors = [
+        '#f3df99', '#d4af37', '#ffdf6b', '#ff8c42', '#ff4d6d', '#4cc9f0', '#ffffff'
+      ];
+
+      function launchRocket() {
+        rockets.push({
+          x: Math.random() * (canvas.width * 0.7) + canvas.width * 0.15,
+          y: canvas.height,
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: -(Math.random() * 4 + 9),
+          targetY: Math.random() * (canvas.height * 0.35) + canvas.height * 0.12,
+          color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)]
+        });
+      }
+
+      function explodeRocket(x, y, color) {
+        const count = 48 + Math.floor(Math.random() * 26);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = Math.random() * 4.5 + 1.5;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.012,
+            color: Math.random() > 0.25 ? color : '#fff5d6',
+            size: Math.random() * 2.2 + 1
+          });
+        }
+      }
+
+      let fireworkTimer = null;
+      function startCelebration() {
+        if (celebrationActive) return;
+        celebrationActive = true;
+        document.getElementById('celebration-msg').classList.remove('hidden');
+        document.getElementById('countdown-title').textContent = '✨ Celebration Started ✨';
+        launchRocket();
+        setTimeout(launchRocket, 350);
+        setTimeout(launchRocket, 750);
+        fireworkTimer = setInterval(() => {
+          launchRocket();
+          if (Math.random() > 0.5) setTimeout(launchRocket, 250);
+        }, 1200);
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background ambient gold dust
+        for (const p of particles) {
+          p.y -= p.vy;
+          if (p.y < -8) { p.y = canvas.height + 8; p.x = Math.random() * canvas.width; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(243, 223, 153, ${p.a})`;
+          ctx.fill();
+        }
+
+        // Update rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.12;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = r.color;
+          ctx.fill();
+          if (r.y <= r.targetY || r.vy >= 0) {
+            explodeRocket(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Update sparks (gravity + fade)
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.vx *= 0.985;
+          s.vy = s.vy * 0.985 + 0.06;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.alpha -= s.decay;
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = s.alpha;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // Live Countdown to Jan 1, 2027 00:00:00
+      const targetDate = new Date('2027-01-01T00:00:00').getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMins = document.getElementById('cd-mins');
+      const cdSecs = document.getElementById('cd-secs');
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          cdDays.textContent = '00';
+          cdHours.textContent = '00';
+          cdMins.textContent = '00';
+          cdSecs.textContent = '00';
+          startCelebration();
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = String(days).padStart(2, '0');
+        cdHours.textContent = String(hours).padStart(2, '0');
+        cdMins.textContent = String(mins).padStart(2, '0');
+        cdSecs.textContent = String(secs).padStart(2, '0');
+      }
+
+      document.getElementById('test-fireworks-btn').addEventListener('click', () => {
+        if (!celebrationActive) {
+          startCelebration();
+        } else {
+          launchRocket();
+          setTimeout(launchRocket, 200);
+        }
+      });
+
+      window.addEventListener('resize', resize);
+      resize();
+      init();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      loop();
+    })();
+  </script>
+</body>
+</html>
